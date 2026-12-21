@@ -16,7 +16,13 @@ const now=()=>Date.now(), read=k=>{try{return localStorage.getItem(k)}catch{retu
 function set(k,v){try{localStorage.setItem(k,v);return true}catch{issue=true;return false}}
 const student=people.includes(read('heatlab-c03-dec26:student'))?read('heatlab-c03-dec26:student'):people[0];
 const owner='heatlab-c03-dec26:'+code+':'+student+':',active=owner+'active', prefix=owner+'record:';
-const load=id=>{try{return JSON.parse(read(prefix+id))}catch{return null}};
+// 只更新旧存档中的模块名和资料出处，保留学生提问、教师评语及原始得分。
+function restoreRecordLabel(key,value){
+ if((key==='module'||key==='source')&&typeof value==='string')
+  return value.replace(/^热源(?:出力|处理)不足故障处置(?=$| · )/,'供热典型故障排查实训');
+ return value
+}
+const load=id=>{try{return JSON.parse(read(prefix+id),code==='c03'?restoreRecordLabel:undefined)}catch{return null}};
 const create=()=>({student,run:crypto.randomUUID(),created:now(),updated:now(),sample:intent==='sample',status:{},logs:[],chat:[],review:null,edits:[],saved:0,started:false});
 let data=(intent==='sample'||intent==='new'?null:load(read(active)))||create();
 const rid=data.run;set(active,rid);
